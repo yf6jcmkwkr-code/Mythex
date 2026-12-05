@@ -28,11 +28,14 @@ jobs:
           set -euo pipefail
           if [ -f photo-ai-studio-sources.b64 ]; then
             python3 - <<'PY'
-          import base64, pathlib, zipfile
-          data = base64.b64decode(pathlib.Path("photo-ai-studio-sources.b64").read_bytes())
-          pathlib.Path("/tmp/fuentes.zip").write_bytes(data)
-          with zipfile.ZipFile("/tmp/fuentes.zip") as z:
-              z.extractall(".")
+          import base64, io, pathlib, tarfile, zipfile
+          datos = base64.b64decode(pathlib.Path("photo-ai-studio-sources.b64").read_bytes())
+          if datos[:2] == b"PK":
+              with zipfile.ZipFile(io.BytesIO(datos)) as paquete:
+                  paquete.extractall(".")
+          else:
+              with tarfile.open(fileobj=io.BytesIO(datos), mode="r:xz") as paquete:
+                  paquete.extractall(".")
           print("Proyecto reconstruido desde el paquete")
           PY
           else
