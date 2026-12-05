@@ -1,0 +1,39 @@
+name: Verificar firma (sin compilar)
+
+# Comprueba el certificado y el perfil en unos 30 segundos, sin macOS y sin gastar
+# minutos de compilación. Dice si el .p12 abre, si es el mismo que autoriza el perfil,
+# con qué identificador hay que compilar y si se podrá instalar en el iPhone.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Reconstruir el proyecto si viene empaquetado
+        run: |
+          set -euo pipefail
+          if [ -f photo-ai-studio-sources.b64 ]; then
+            python3 - <<'PY'
+          import base64, pathlib, zipfile
+          data = base64.b64decode(pathlib.Path("photo-ai-studio-sources.b64").read_bytes())
+          pathlib.Path("/tmp/fuentes.zip").write_bytes(data)
+          with zipfile.ZipFile("/tmp/fuentes.zip") as z:
+              z.extractall(".")
+          print("Proyecto reconstruido")
+          PY
+          fi
+
+      - name: Comprobar perfil y certificado
+        env:
+          CERT_B64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROFILE_B64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+        run: bash ci/verificar-firma.sh
