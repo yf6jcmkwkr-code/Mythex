@@ -1,0 +1,27 @@
+name: Auditoría de código PHOTO AI STUDIO
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/audit-source-main.yml
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruir fuentes y empaquetar auditoría
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/photo-ai-source
+          base64 -d photo-ai-studio-sources.b64 > /tmp/photo-ai-source.tar.xz
+          tar -xJf /tmp/photo-ai-source.tar.xz -C /tmp/photo-ai-source
+          cd /tmp
+          zip -qr photo-ai-studio-audit.zip photo-ai-source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photo-ai-studio-source-audit
+          path: /tmp/photo-ai-studio-audit.zip
+          retention-days: 7
