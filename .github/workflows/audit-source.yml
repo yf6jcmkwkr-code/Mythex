@@ -1,0 +1,36 @@
+name: Preparar auditoria de PHOTO AI STUDIO
+on:
+  push:
+    branches:
+      - redesign/photo-ai-studio-audit
+    paths:
+      - .github/workflows/audit-source.yml
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Descomprimir el código fuente
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/photo-ai-source audit-unpacked
+          base64 -d photo-ai-studio-sources.b64 > /tmp/photo-ai-source.tar.xz
+          tar -xJf /tmp/photo-ai-source.tar.xz -C /tmp/photo-ai-source
+          cp -a /tmp/photo-ai-source/. audit-unpacked/
+          find audit-unpacked -maxdepth 3 -type f | sort | head -300
+      - name: Publicar copia inspeccionable en esta rama
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audit-unpacked
+          if git diff --cached --quiet; then
+            echo "No hay archivos nuevos que publicar"
+          else
+            git commit -m "Preparar código fuente para auditoría y rediseño"
+            git push
+          fi
