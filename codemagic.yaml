@@ -1,0 +1,46 @@
+workflows:
+  photo-ai-studio:
+    name: Photo AI Studio
+    max_build_duration: 60
+
+    environment:
+      xcode: latest
+      vars:
+        BUNDLE_ID: com.yf6jcmkwkr-code.photoaistudio
+        SITE_BASE_URL: https://yf6jcmkwkr-code.github.io/Mythex
+      groups:
+        - firma
+
+    scripts:
+      - name: Reconstruir el proyecto
+        script: |
+          set -e
+          test -f photo-ai-studio-sources.b64 || { echo "Falta photo-ai-studio-sources.b64 en la raíz"; exit 1; }
+          python3 - <<'PY'
+          import base64, pathlib, zipfile
+          data = base64.b64decode(pathlib.Path("photo-ai-studio-sources.b64").read_bytes())
+          pathlib.Path("/tmp/fuentes.zip").write_bytes(data)
+          with zipfile.ZipFile("/tmp/fuentes.zip") as z:
+              z.extractall(".")
+          print("Proyecto reconstruido")
+          PY
+          ls -la
+
+      - name: Compilar, firmar y preparar la instalación
+        script: |
+          set -e
+          bash ci/build.sh
+
+    artifacts:
+      - build/site/*.ipa
+      - build/site/manifest.plist
+      - build/site/index.html
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      email:
+        recipients:
+          - cambia@este-correo.com
+        notify:
+          success: true
+          failure: true
