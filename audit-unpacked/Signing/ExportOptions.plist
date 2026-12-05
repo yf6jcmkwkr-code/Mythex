@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Plantilla de exportación para instalar en tus propios iPhone.
+  No interviene App Store ni TestFlight en ningún paso.
+
+  method:
+    development  → instalar en los dispositivos de tu perfil (recomendado para uso propio)
+    ad-hoc       → instalar en hasta 100 dispositivos dados de alta en tu perfil
+    enterprise   → si tu certificado es de empresa (In-House)
+
+  Sustituye los valores marcados entre < >. No pongas aquí contraseñas:
+  este archivo no contiene secretos, solo identificadores.
+-->
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>development</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TU_TEAM_ID</string>
+	<key>signingCertificate</key>
+	<string>Apple Development</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>com.photoaistudio.app</key>
+		<string>NOMBRE_DEL_PERFIL_DE_APROVISIONAMIENTO</string>
+	</dict>
+	<key>destination</key>
+	<string>export</string>
+	<key>stripSwiftSymbols</key>
+	<true/>
+	<key>compileBitcode</key>
+	<false/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>

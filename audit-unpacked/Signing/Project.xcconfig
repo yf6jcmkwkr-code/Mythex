@@ -1,0 +1,25 @@
+//
+//  Project.xcconfig
+//  Photo AI Studio
+//
+//  Firma con TU certificado, fuera de la App Store.
+//  Este archivo contiene identificadores, no secretos: el certificado y su clave
+//  privada viven en el Llavero de tu Mac y no se comparten con nadie.
+//
+//  Rellena los cuatro valores y, en Xcode, target ▸ Info ▸ Configurations,
+//  asigna este xcconfig a Debug y Release.
+//
+
+// 1. Tu Team ID (10 caracteres, en developer.apple.com ▸ Membership).
+DEVELOPMENT_TEAM = TU_TEAM_ID
+
+// 2. Identificador único de la app. Debe existir en tu cuenta de desarrollador.
+PRODUCT_BUNDLE_IDENTIFIER = com.yf6jcmkwkr-code.photoaistudio
+
+// 3. Firma manual con tu certificado de desarrollo.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development
+PROVISIONING_PROFILE_SPECIFIER = NOMBRE_DEL_PERFIL_DE_APROVISIONAMIENTO
+
+// 4. Sin App Store: no se sube nada a App Store Connect.
+//    El método de distribución se elige en Signing/ExportOptions.plist.
