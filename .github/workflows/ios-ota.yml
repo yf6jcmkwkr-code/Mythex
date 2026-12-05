@@ -1,0 +1,58 @@
+name: Photo AI Studio
+
+# Compila, firma e instala sin depender del tipo de certificado (propio o compartido).
+# Toda la lógica está en ci/build.sh: lee el perfil, decide identificador y método,
+# compila, firma y publica la página de instalación en gh-pages.
+#
+# Secretos del repositorio (Settings ▸ Secrets ▸ Actions):
+#   BUILD_CERTIFICATE_BASE64 · P12_PASSWORD · PROVISIONING_PROFILE_BASE64
+#   BUNDLE_ID (opcional, identificador preferido) · PROFILE_SPECIFIER (opcional)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Reconstruir el proyecto si viene empaquetado
+        run: |
+          set -euo pipefail
+          if [ -f photo-ai-studio-sources.b64 ]; then
+            python3 - <<'PY'
+          import base64, pathlib, zipfile
+          data = base64.b64decode(pathlib.Path("photo-ai-studio-sources.b64").read_bytes())
+          pathlib.Path("/tmp/fuentes.zip").write_bytes(data)
+          with zipfile.ZipFile("/tmp/fuentes.zip") as z:
+              z.extractall(".")
+          print("Proyecto reconstruido desde el paquete")
+          PY
+          else
+            echo "El proyecto ya está en el repositorio"
+          fi
+          ls -la
+
+      - name: Compilar, firmar y publicar
+        env:
+          CERT_B64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          PROFILE_B64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+          PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ci/build.sh
+
+      - name: Guardar los archivos de instalación
+        uses: actions/upload-artifact@v4
+        with:
+          name: PhotoAIStudio-instalacion
+          path: build/site/*
+          retention-days: 30
