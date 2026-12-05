@@ -43,6 +43,46 @@ jobs:
           fi
           ls -la
 
+      - name: Corregir errores Swift conocidos
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          replacements = {
+              "Sources/Imaging/EditPipeline.swift": [
+                  ("applyingGaussianBlur(radius:", "applyingGaussianBlur(sigma:"),
+              ],
+              "Sources/Analysis/MaskBuilder.swift": [
+                  ("applyingGaussianBlur(radius:", "applyingGaussianBlur(sigma:"),
+              ],
+              "Sources/Models/Models.swift": [
+                  (
+                      "if let decoded = try? c.decodeIfPresent(Double.self, forKey: key), let number = decoded {",
+                      "if let number = try? c.decodeIfPresent(Double.self, forKey: key) {",
+                  ),
+                  (
+                      "if let decoded = try? c.decodeIfPresent(Int.self, forKey: .rotation), let number = decoded {",
+                      "if let number = try? c.decodeIfPresent(Int.self, forKey: .rotation) {",
+                  ),
+              ],
+          }
+
+          for filename, pairs in replacements.items():
+              path = Path(filename)
+              if not path.exists():
+                  raise SystemExit(f"Falta el archivo esperado: {filename}")
+              source = path.read_text()
+              for old, new in pairs:
+                  count = source.count(old)
+                  if count != 1:
+                      raise SystemExit(
+                          f"{filename}: se esperaba 1 aparición, encontradas {count}: {old}"
+                      )
+                  source = source.replace(old, new, 1)
+              path.write_text(source)
+              print(f"Corregido: {filename}")
+          PY
+
       - name: Compilar, firmar y publicar
         env:
           CERT_B64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
