@@ -1,0 +1,24 @@
+name: PHOTO AI CORE checks
+
+on:
+  push:
+    paths:
+      - "ai-lab/photo_ai_core/**"
+      - ".github/workflows/photo-ai-core-check.yml"
+  pull_request:
+    paths:
+      - "ai-lab/photo_ai_core/**"
+      - ".github/workflows/photo-ai-core-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        run: python -m py_compile ai-lab/photo_ai_core/prepare_dataset.py ai-lab/photo_ai_core/train_lora.py
+      - name: Validate example config
+        run: python -m json.tool ai-lab/photo_ai_core/config.example.json > /dev/null
