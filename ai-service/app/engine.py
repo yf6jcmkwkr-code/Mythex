@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import threading
+import uuid
 from pathlib import Path
 
 import torch
@@ -26,7 +27,10 @@ class PhotoAIEngine:
             raise RuntimeError("CUDA GPU unavailable; refusing CPU fallback.")
         model_id = os.getenv("BASE_MODEL_ID", "stable-diffusion-v1-5/stable-diffusion-v1-5")
         revision = os.getenv("BASE_MODEL_REVISION")
-        kwargs = {"torch_dtype": torch.float16 if self.device == "cuda" else torch.float32}
+        kwargs = {
+            "torch_dtype": torch.float16 if self.device == "cuda" else torch.float32,
+            "cache_dir": os.getenv("MODEL_CACHE", "/models"),
+        }
         if revision:
             kwargs["revision"] = revision
         token = os.getenv("HF_TOKEN")
@@ -44,8 +48,11 @@ class PhotoAIEngine:
              negative_prompt: str, strength: float, steps: int, seed: int) -> Image.Image:
         if self.pipeline is None:
             raise RuntimeError("Model is not loaded")
-        # Supabase subject IDs are UUID-like; resolve and verify the path remains under adapter_root.
-        adapter_dir = (self.adapter_root / user_id).resolve()
+        try:
+            account_id = str(uuid.UUID(user_id))
+        except (ValueError, AttributeError) as exc:
+            raise ValueError("Invalid authenticated account identifier") from exc
+        adapter_dir = (self.adapter_root / account_id).resolve()
         if self.adapter_root not in adapter_dir.parents:
             raise ValueError("Invalid user adapter path")
         weights = adapter_dir / "pytorch_lora_weights.safetensors"
@@ -53,12 +60,15 @@ class PhotoAIEngine:
             raise FileNotFoundError("This account has no trained identity profile yet")
 
         with self.lock:
-            adapter_name = "customer_" + user_id.replace("-", "")
+            adapter_name = "customer_" + account_id.replace("-", "")
             if self.active_adapter:
                 self.pipeline.unload_lora_weights()
                 self.active_adapter = None
-            self.pipeline.load_lora_weights(str(adapter_dir), weight_name=weights.name,
-                                            adapter_name=adapter_name)
+            self.pipeline.load_lora_weights(
+                str(adapter_dir),
+                weight_name=weights.name,
+                adapter_name=adapter_name,
+            )
             self.pipeline.set_adapters(adapter_name)
             self.active_adapter = adapter_name
 
