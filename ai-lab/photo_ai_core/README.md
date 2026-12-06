@@ -20,9 +20,9 @@ The first practical model is an identity-adaptation experiment: an open-weight d
 
 ## Run order
 
-1. Run phase 0 to validate the GPU.
-2. Run phase 1 to validate the Diffusers/LoRA software stack.
-3. Run phase 2 to test the full training and inference path with synthetic images. Enable a Kaggle GPU and Internet; the base model download requires several GB.
+1. Run phase 1 (GPU validation).
+2. Run phase 2 (Diffusers/LoRA compatibility).
+3. Run phase 3 (the synthetic end-to-end LoRA smoke test). Enable a Kaggle GPU and Internet; the base model download requires several GB.
 4. Review the GPU host's privacy, retention, access and deletion terms, and the base model's licence and access conditions before considering any personal dataset.
 5. Only after that review and explicit approval, prepare a private, authorized dataset and conduct a separately evaluated identity experiment.
 
