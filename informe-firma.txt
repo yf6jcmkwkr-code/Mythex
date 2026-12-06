@@ -1,0 +1,27 @@
+
+1 · Perfil de aprovisionamiento
+  ✓ El perfil se abre correctamente
+  Nombre:        00008150-001258C12282401CT8BN8T
+  Tipo:          Ad Hoc (solo los UDIDs del perfil)
+  Equipo:        M57XW6665X
+  Identificador: app.yellow5716.cheetah9243  (identificador explícito del perfil)
+  Compilará:     app.yellow5716.cheetah9243  →  método ad-hoc
+  Caduca:        2027-04-15  (130 días)
+  Dispositivos:  1
+  ! Se compilará con el identificador app.yellow5716.cheetah9243 en lugar de com.yf6jcmkwkr-code.photoaistudio, para que encaje con el perfil.
+  ! Se instalará solo si el UDID de tu iPhone está entre esos 1 dispositivos.
+  ✓ Le quedan 130 días.
+  ! El identificador de la app cambiará a app.yellow5716.cheetah9243.
+
+2 · Certificado (.p12)
+  ✓ El .p12 se abre con la contraseña dada
+    subject=UID=M57XW6665X, CN=Apple Distribution: Heidi Hamilton (M57XW6665X), OU=M57XW6665X, O=Heidi Hamilton, C=BR
+    notAfter=Apr 15 17:56:42 2027 GMT
+  ✓ Incluye la clave privada (necesaria para firmar)
+  ✓ El certificado del .p12 es EL MISMO que autoriza el perfil
+
+Resultado
+  ✓ Todo en orden: el perfil, el certificado y el identificador encajan.
+
+
+ESTADO=0
