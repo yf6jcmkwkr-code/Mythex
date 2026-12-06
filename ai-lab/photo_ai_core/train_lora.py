@@ -65,7 +65,6 @@ def main() -> int:
         "--checkpointing_steps", str(config["checkpointing_steps"]),
         "--rank", str(config["rank"]),
         "--gradient_checkpointing",
-        "--use_8bit_adam",
         "--mixed_precision", config["mixed_precision"],
         "--seed", str(config["seed"])
     ]
