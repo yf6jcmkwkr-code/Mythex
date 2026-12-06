@@ -1,0 +1,44 @@
+name: PHOTO AI inference service checks
+
+on:
+  push:
+    paths:
+      - "ai-service/**"
+      - ".github/workflows/ai-service-check.yml"
+  pull_request:
+    paths:
+      - "ai-service/**"
+      - ".github/workflows/ai-service-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile API and model engine
+        run: python -m py_compile ai-service/app/main.py ai-service/app/security.py ai-service/app/engine.py
+      - name: Check security-critical invariants
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          main = Path("ai-service/app/main.py").read_text()
+          security = Path("ai-service/app/security.py").read_text()
+          engine = Path("ai-service/app/engine.py").read_text()
+          assert "Depends(authenticated_user)" in main
+          assert "15 * 1024 * 1024 + 1" in main
+          assert "Cache-Control" in main and "no-store" in main
+          assert "audience=\"authenticated\"" in security
+          assert "issuer=issuer" in security
+          assert "self.pipeline.safety_checker is None" in engine
+          assert "unload_lora_weights" in engine
+          assert "uuid.UUID(user_id)" in engine
+          assert "torch.cuda.is_available()" in engine
+          print("Security and isolation invariants: OK")
+          PY
