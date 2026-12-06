@@ -12,6 +12,7 @@ The first practical model is an identity-adaptation experiment: an open-weight d
 - `config.example.json`: example training settings.
 - `prepare_dataset.py`: validates and inventories images locally; it does not upload them.
 - `train_lora.py`: command-line launcher for a reviewed Diffusers trainer.
+- `infer.py`: GPU-only inference entry point for a completed LoRA adapter.
 - `requirements.txt`: Python dependencies.
 
 ## Run order
