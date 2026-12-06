@@ -22,23 +22,29 @@ jobs:
         run: python -m py_compile ai-lab/photo_ai_core/prepare_dataset.py ai-lab/photo_ai_core/train_lora.py ai-lab/photo_ai_core/infer.py
       - name: Validate example config
         run: python -m json.tool ai-lab/photo_ai_core/config.example.json > /dev/null
-      - name: Validate Kaggle notebook JSON and code cells
+      - name: Validate all PHOTO AI CORE notebooks
         run: |
           python - <<'PY'
           import ast, json
           from pathlib import Path
-          p = Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_Kaggle.ipynb")
-          nb = json.loads(p.read_text(encoding="utf-8"))
-          assert nb["nbformat"] == 4
-          for i, cell in enumerate(nb["cells"]):
-              if cell.get("cell_type") == "code":
+          paths = [
+              Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_00_GPU_VALIDATION.ipynb"),
+              Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_01_DIFFUSERS_LORA_COMPATIBILITY.ipynb"),
+              Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_02_LORA_SMOKE_TEST.ipynb"),
+              Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_Kaggle.ipynb"),
+          ]
+          for path in paths:
+              nb = json.loads(path.read_text(encoding="utf-8"))
+              assert nb["nbformat"] == 4, path
+              for index, cell in enumerate(nb["cells"]):
+                  if cell.get("cell_type") != "code":
+                      continue
                   source = "".join(cell.get("source", []))
-                  if source.strip() and not source.lstrip().startswith("%"):
-                      try:
-                          ast.parse(source)
-                      except SyntaxError as exc:
-                          # Notebook magics are allowed only in the install cell.
-                          if not source.lstrip().startswith("%pip"):
-                              raise
-          print("Notebook JSON and Python code cells validated.")
+                  if not source.strip() or source.lstrip().startswith("%"):
+                      continue
+                  try:
+                      ast.parse(source)
+                  except SyntaxError as exc:
+                      raise SyntaxError(f"{path}, cell {index}: {exc}") from exc
+              print(f"Validated: {path}")
           PY
