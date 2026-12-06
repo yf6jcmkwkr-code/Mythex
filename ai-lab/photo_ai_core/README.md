@@ -8,7 +8,10 @@ The first practical model is an identity-adaptation experiment: an open-weight d
 
 ## Files
 
-- `PHOTO_AI_CORE_Kaggle.ipynb`: GPU setup notebook, pinned Diffusers trainer, explicit configuration, guarded training cell and artifact export.
+- `PHOTO_AI_CORE_00_GPU_VALIDATION.ipynb`: isolated GPU validation with synthetic data.
+- `PHOTO_AI_CORE_01_DIFFUSERS_LORA_COMPATIBILITY.ipynb`: dependency, CUDA and trainer compatibility checks.
+- `PHOTO_AI_CORE_02_LORA_SMOKE_TEST.ipynb`: end-to-end model download, short LoRA training, adapter reload and inference using generated synthetic illustrations only.
+- `PHOTO_AI_CORE_Kaggle.ipynb`: earlier guarded setup notebook; retained for reference.
 - `config.example.json`: example training settings.
 - `prepare_dataset.py`: validates and inventories images locally; it does not upload them.
 - `train_lora.py`: command-line launcher for a reviewed Diffusers trainer.
@@ -17,15 +20,16 @@ The first practical model is an identity-adaptation experiment: an open-weight d
 
 ## Run order
 
-1. Open the Kaggle notebook and enable a GPU accelerator.
-2. Run the environment and trainer checks. The notebook keeps `RUN_TRAINING = False` by default.
-3. Before uploading any personal image, review the GPU host's privacy, retention, access and deletion terms, and the base model's licence and access conditions.
-4. Only after that review, place an authorized dataset in the private runtime folder, inspect the dataset, and explicitly enable training.
-5. Export the adapter and evaluate it against held-out images. A completed training process does not prove identity fidelity.
+1. Run phase 0 to validate the GPU.
+2. Run phase 1 to validate the Diffusers/LoRA software stack.
+3. Run phase 2 to test the full training and inference path with synthetic images. Enable a Kaggle GPU and Internet; the base model download requires several GB.
+4. Review the GPU host's privacy, retention, access and deletion terms, and the base model's licence and access conditions before considering any personal dataset.
+5. Only after that review and explicit approval, prepare a private, authorized dataset and conduct a separately evaluated identity experiment.
 
 ## Non-negotiable safeguards
 
 - No personal photos, private manifests, passwords, API keys or access tokens in this GitHub repository.
+- The synthetic smoke test must never read or upload a personal-image folder.
 - Do not upload identity images to a third party until its terms have been reviewed and the user has explicitly approved that location.
 - Keep model weights, configuration, version information and evaluation results portable so the work can move to another GPU host.
 - A small LoRA is only an initial experiment. It does not by itself provide reliable facial/body identity preservation or high-quality editing.
