@@ -1,34 +1,30 @@
 # PHOTO AI CORE — training foundation
 
-This directory is the first executable model-training foundation. It is deliberately separate from the iOS app.
+This is the model-training workstream, separate from the future iOS application.
 
-## What v0.1 is
+## What we are building
 
-A private, task-specific identity-adaptation pipeline built on an openly available diffusion base model and a trainable LoRA adapter. We are **not** training a foundation model from zero. We are building our own training code, configuration, dataset preparation rules, adapter weights, evaluation and later inference pipeline.
+The first practical model is an identity-adaptation experiment: an open-weight diffusion base model plus a trainable LoRA adapter. This is **not** a foundation model trained from scratch and is not yet a complete photo editor. The longer-term system will need separate work for identity consistency, anatomy/pose understanding, image editing, evaluation and inference.
 
-The first milestone is a reproducible training run that:
-1. checks the compute environment and available VRAM;
-2. validates a user-provided image folder without copying photos into this repository;
-3. trains a small LoRA adapter locally in the selected GPU runtime;
-4. saves adapter weights, config and a run manifest as portable artifacts;
-5. records the base-model identifier, versions, parameters and metrics.
+## Files
 
-## Important boundaries
+- `PHOTO_AI_CORE_Kaggle.ipynb`: GPU setup notebook, pinned Diffusers trainer, explicit configuration, guarded training cell and artifact export.
+- `config.example.json`: example training settings.
+- `prepare_dataset.py`: validates and inventories images locally; it does not upload them.
+- `train_lora.py`: command-line launcher for a reviewed Diffusers trainer.
+- `requirements.txt`: Python dependencies.
 
-- No personal photos are committed to GitHub.
-- Do not upload personal photos to a third-party GPU service until its privacy terms, retention, access controls and deletion conditions have been reviewed.
-- Never put passwords, API keys or access tokens in this repository or in chat.
-- The example base model is configurable. Its licence and access terms must be checked before use.
-- A successful script run is not proof of likeness or editing quality. That requires a separate evaluation set and human review.
-- A LoRA adapter is an initial identity adaptation experiment, not yet a complete photo-editing intelligence.
+## Run order
 
-## Current files
+1. Open the Kaggle notebook and enable a GPU accelerator.
+2. Run the environment and trainer checks. The notebook keeps `RUN_TRAINING = False` by default.
+3. Before uploading any personal image, review the GPU host's privacy, retention, access and deletion terms, and the base model's licence and access conditions.
+4. Only after that review, place an authorized dataset in the private runtime folder, inspect the dataset, and explicitly enable training.
+5. Export the adapter and evaluate it against held-out images. A completed training process does not prove identity fidelity.
 
-- `config.example.json`: explicit, editable training settings.
-- `prepare_dataset.py`: validates and inventories local images; it does not upload them.
-- `train_lora.py`: launches the pinned Diffusers SD 1.5 DreamBooth-LoRA training script in the GPU runtime.
-- `requirements.txt`: training dependencies.
+## Non-negotiable safeguards
 
-## First milestone
-
-Run the environment check already present at `../00_environment_check.ipynb`. Only after the GPU and storage are verified, review the data-hosting terms and choose a private training location. Then prepare a small consented image set and train an initial adapter. No photos are required for the code setup itself.
+- No personal photos, private manifests, passwords, API keys or access tokens in this GitHub repository.
+- Do not upload identity images to a third party until its terms have been reviewed and the user has explicitly approved that location.
+- Keep model weights, configuration, version information and evaluation results portable so the work can move to another GPU host.
+- A small LoRA is only an initial experiment. It does not by itself provide reliable facial/body identity preservation or high-quality editing.
