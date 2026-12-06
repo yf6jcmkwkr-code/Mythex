@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import io
-import os
-from contextlib import asynccontextmanager
 
+from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from PIL import Image, UnidentifiedImageError
@@ -48,7 +47,8 @@ async def edit_photo(
 ):
     if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(status_code=415, detail="Only JPEG, PNG and WEBP are accepted")
-    raw = await image.read()
+    # Read at most 15 MB + 1 byte; do not load an unbounded upload into memory.
+    raw = await image.read(15 * 1024 * 1024 + 1)
     if len(raw) > 15 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Image exceeds 15 MB")
     try:
@@ -73,5 +73,8 @@ async def edit_photo(
     output = io.BytesIO()
     result.save(output, format="PNG", optimize=True)
     output.seek(0)
-    return StreamingResponse(output, media_type="image/png",
-                              headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+    return StreamingResponse(
+        output,
+        media_type="image/png",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
