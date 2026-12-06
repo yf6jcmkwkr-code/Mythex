@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile Python sources
-        run: python -m py_compile ai-lab/photo_ai_core/prepare_dataset.py ai-lab/photo_ai_core/train_lora.py
+        run: python -m py_compile ai-lab/photo_ai_core/prepare_dataset.py ai-lab/photo_ai_core/train_lora.py ai-lab/photo_ai_core/infer.py
       - name: Validate example config
         run: python -m json.tool ai-lab/photo_ai_core/config.example.json > /dev/null
       - name: Validate Kaggle notebook JSON and code cells
