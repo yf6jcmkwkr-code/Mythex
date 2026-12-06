@@ -1,12 +1,9 @@
 name: Photo AI Studio
 
 # Compila, firma e instala sin depender del tipo de certificado (propio o compartido).
-# Toda la lógica está en ci/build.sh: lee el perfil, decide identificador y método,
-# compila, firma y publica la página de instalación en gh-pages.
+# Toda la lógica está en ci/build.sh. Deja el resumen del build en informe-compilacion.txt.
 #
-# Secretos del repositorio (Settings ▸ Secrets ▸ Actions):
-#   BUILD_CERTIFICATE_BASE64 · P12_PASSWORD · PROVISIONING_PROFILE_BASE64
-#   BUNDLE_ID (opcional, identificador preferido) · PROFILE_SPECIFIER (opcional)
+# Secretos: BUILD_CERTIFICATE_BASE64 · P12_PASSWORD · PROVISIONING_PROFILE_BASE64
 
 on:
   workflow_dispatch:
@@ -41,47 +38,8 @@ jobs:
           else
             echo "El proyecto ya está en el repositorio"
           fi
+          if [ -d overrides ]; then cp -R overrides/. .; echo "Correcciones aplicadas"; fi
           ls -la
-
-      - name: Corregir errores Swift conocidos
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          replacements = {
-              "Sources/Imaging/EditPipeline.swift": [
-                  ("applyingGaussianBlur(radius:", "applyingGaussianBlur(sigma:"),
-              ],
-              "Sources/Analysis/MaskBuilder.swift": [
-                  ("applyingGaussianBlur(radius:", "applyingGaussianBlur(sigma:"),
-              ],
-              "Sources/Models/Models.swift": [
-                  (
-                      "if let decoded = try? c.decodeIfPresent(Double.self, forKey: key), let number = decoded {",
-                      "if let number = try? c.decodeIfPresent(Double.self, forKey: key) {",
-                  ),
-                  (
-                      "if let decoded = try? c.decodeIfPresent(Int.self, forKey: .rotation), let number = decoded {",
-                      "if let number = try? c.decodeIfPresent(Int.self, forKey: .rotation) {",
-                  ),
-              ],
-          }
-
-          for filename, pairs in replacements.items():
-              path = Path(filename)
-              if not path.exists():
-                  raise SystemExit(f"Falta el archivo esperado: {filename}")
-              source = path.read_text()
-              for old, new in pairs:
-                  count = source.count(old)
-                  if count != 1:
-                      raise SystemExit(
-                          f"{filename}: se esperaba 1 aparición, encontradas {count}: {old}"
-                      )
-                  source = source.replace(old, new, 1)
-              path.write_text(source)
-              print(f"Corregido: {filename}")
-          PY
 
       - name: Compilar, firmar y publicar
         env:
@@ -91,11 +49,34 @@ jobs:
           BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
           PROFILE_SPECIFIER: ${{ secrets.PROFILE_SPECIFIER }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash ci/build.sh
+        run: |
+          set +e
+          bash ci/build.sh > /tmp/build.log 2>&1
+          estado=$?
+          python3 - "$estado" <<'PY'
+          import os, pathlib, re, sys
+          texto = pathlib.Path('/tmp/build.log').read_text(errors='replace')
+          texto = re.sub(r'\x1b\[[0-9;]*m', '', texto)
+          lineas = texto.splitlines()
+          claves = [l for l in lineas if re.search(r'error:|BUILD FAILED|aviso:|warning:|Compilará|Perfil:|App:|Identidad|IPA|publicado|✗', l)]
+          informe = claves[-500:] + ['', '--- últimas 120 líneas ---'] + lineas[-120:]
+          informe.append('')
+          informe.append('ESTADO=%s' % sys.argv[1])
+          pathlib.Path('informe-compilacion.txt').write_text('\n'.join(informe))
+          PY
+          cat informe-compilacion.txt
+          git config user.name "Photo AI Studio"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A informe-compilacion.txt
+          git commit -m "Informe de compilación" || true
+          git push || true
+          exit $estado
 
-      - name: Guardar los archivos de instalación
+      - name: Guardar la instalación
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: PhotoAIStudio-instalacion
           path: build/site/*
+          if-no-files-found: ignore
           retention-days: 30
