@@ -38,7 +38,8 @@ jobs:
           else
             echo "El proyecto ya está en el repositorio"
           fi
-          if [ -d overrides ]; then cp -R overrides/. .; echo "Correcciones aplicadas"; fi
+          if [ -d overrides ]; then cp -R overrides/. .; echo "Correcciones por archivo aplicadas"; fi
+          if [ -f correcciones.sh ]; then bash correcciones.sh; fi
           ls -la
 
       - name: Compilar, firmar y publicar
@@ -58,7 +59,7 @@ jobs:
           texto = pathlib.Path('/tmp/build.log').read_text(errors='replace')
           texto = re.sub(r'\x1b\[[0-9;]*m', '', texto)
           lineas = texto.splitlines()
-          claves = [l for l in lineas if re.search(r'error:|BUILD FAILED|aviso:|warning:|Compilará|Perfil:|App:|Identidad|IPA|publicado|✗', l)]
+          claves = [l for l in lineas if re.search(r'error:|BUILD FAILED|warning:|Corrig|corregido|aviso:|Compilar|Perfil:|App:|Identidad|IPA|publicado|✗', l)]
           informe = claves[-500:] + ['', '--- últimas 120 líneas ---'] + lineas[-120:]
           informe.append('')
           informe.append('ESTADO=%s' % sys.argv[1])
