@@ -22,3 +22,23 @@ jobs:
         run: python -m py_compile ai-lab/photo_ai_core/prepare_dataset.py ai-lab/photo_ai_core/train_lora.py
       - name: Validate example config
         run: python -m json.tool ai-lab/photo_ai_core/config.example.json > /dev/null
+      - name: Validate Kaggle notebook JSON and code cells
+        run: |
+          python - <<'PY'
+          import ast, json
+          from pathlib import Path
+          p = Path("ai-lab/photo_ai_core/PHOTO_AI_CORE_Kaggle.ipynb")
+          nb = json.loads(p.read_text(encoding="utf-8"))
+          assert nb["nbformat"] == 4
+          for i, cell in enumerate(nb["cells"]):
+              if cell.get("cell_type") == "code":
+                  source = "".join(cell.get("source", []))
+                  if source.strip() and not source.lstrip().startswith("%"):
+                      try:
+                          ast.parse(source)
+                      except SyntaxError as exc:
+                          # Notebook magics are allowed only in the install cell.
+                          if not source.lstrip().startswith("%pip"):
+                              raise
+          print("Notebook JSON and Python code cells validated.")
+          PY
